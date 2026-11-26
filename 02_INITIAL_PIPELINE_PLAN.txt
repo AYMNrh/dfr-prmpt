@@ -1,0 +1,97 @@
+# PLAN — ISO 20022 AML Field Selection Pipeline (OpenCode agents)
+
+Goal: **identify the important ISO 20022 fields and score every field for AML relevance**, using
+(1) the official knowledge base, (2) real payment samples (confidential, provided later),
+(3) business-unit expertise. Output: canonical AML schema + field-level scores with evidence.
+
+All OpenCode runs must use the actual repository root selected by the operator. The `opencode/`,
+`.opencode/`, `reference/`, and `meta-db/` layers described below are planned artifacts and do not
+currently exist in this checkout.
+
+---
+
+## Phase 0 — Tooling (≈15 min, one-time)
+
+- [ ] Install OpenCode CLI: `npm i -g opencode-ai@latest` (Windows git-bash or WSL — pick one; prefer WSL per existing setup)
+- [ ] Auth: `opencode auth login` (or provider env vars) → verify `opencode auth list`
+- [ ] Smoke test: `opencode run "Respond with exactly: OPENCODE_SMOKE_OK"`
+- [ ] Confirm agent discovery: `opencode` → `@` should list concept-agent, scoring-agent, validation-agent, review-pack-agent
+- [ ] Confirm skill discovery: agents can see `iso20022-kb`, `aml-field-scoring`, `canonical-mapping`
+
+## Phase 1 — Meta-database scaffold (no LLM needed)
+
+- [ ] Create `meta-db/` with `use-cases.json`: formalise the AML use-case catalogue
+      (~16 scenarios from `docs/11-aml-importance.md` §2 + the project brief) —
+      each: id, name, required fields (canonical concepts), supporting fields, detection hints
+- [ ] Copy the canonical vocabulary (docs/14 §2) as the seed concept list
+- [ ] Decisions log: `meta-db/decisions.jsonl` (append-only; every agent decision logged)
+
+Before Phase 1, build and test a deterministic read-only `reference/` layer from the official
+e-Repository, exact XSDs, and External Code Sets snapshot. It must expose complete Message
+Definition Identifiers, exact paths, choices, ordering, cardinalities, types, code values, version
+lineage, and source locators; unknown or ambiguous queries must fail closed.
+
+## Phase 2 — Concept mapping (concept-agent + skill `canonical-mapping`)
+
+- [ ] Run on all 19 core messages: leaf elements → canonical concepts; equivalence + near-equivalence groups
+- [ ] Output: `meta-db/mapping.json` (+ conflicts list)
+- [ ] Acceptance: ≥90% of leaf elements mapped with confidence ≥0.8; zero forbidden merges
+- [ ] Human review of conflicts (first business-unit touchpoint)
+
+## Phase 3 — Semantic scoring (scoring-agent + skill `aml-field-scoring`)
+
+- [ ] Run per message: `@scoring-agent score pacs.008` … (one message per run; start with pacs.008)
+- [ ] Output: `meta-db/fields/<message_id>.json` per message
+- [ ] Acceptance: every field scored with evidence; `review` flags for unknown-population fields
+- [ ] Pilot gate: scoring of **pacs.008 only** reviewed before scaling (catches rubric/agent issues early)
+
+## Phase 4 — Validation (validation-agent)
+
+- [ ] Run over all scored messages → `meta-db/validation/*.json` + `REPORT.json`
+- [ ] Checks: consistency, unsupported exclusions, use-case coverage (target ≥95%), mapping integrity, evidence quality
+- [ ] Acceptance: zero `error` findings, or errors triaged with owners
+
+## Phase 5 — Business-unit calibration (review-pack-agent)
+
+- [ ] Generate packs per unit (AML monitoring, sanctions, investigations, reporting, payments ops)
+- [ ] Contents: concepts to confirm, high-risk exclusions, disputed mappings, ~40-field calibration sample, open questions
+- [ ] Calibration session: units rate the sample → derive per-dimension weight adjustments
+- [ ] Decisions recorded → `meta-db/decisions.jsonl` → feed back into scoring (re-run pass 3)
+
+## Phase 6 — Pass 2 (when confidential inputs arrive)
+
+- [ ] **Real samples** (`samples/real/`): compute population stats → update `population_rate`
+      dimension + rare-but-critical overrides; parser validation on real structures
+- [ ] **Actimize material** (`internal/actimize/`): extract source→Actimize mappings + scenario docs,
+      then **tier every field** (A detection-logic / B case-reporting / C model-only / D fed-but-dropped —
+      see `internal/actimize/README.md`). Tier A → evidence + core default; tier D → exclusion
+      candidate requiring BU sign-off. Never exclude on Actimize absence alone.
+- [ ] Re-run scoring + validation; regenerate canonical table
+
+## Phase 7 — Canonical table v1 & reports
+
+- [ ] Freeze `meta-db/fields/*` → emit canonical AML schema (docs/14 §2, finalised)
+- [ ] Source→canonical mapping file (machine-readable, per message/version)
+- [ ] Reports: coverage (use cases vs canonical), information-loss analysis (every excluded field),
+      score distribution, review outcomes
+- [ ] Update `docs/14` with the final numbers; rebuild HTML bundle
+
+## Phase 8 — Extension backlog (later)
+
+- Fraud detection fields · sanctions-screening integration · monitoring-scenario generation ·
+  data-quality validation · regulatory reporting exports · new message onboarding
+  (inventory + concept + scoring are rerunnable per message type).
+
+---
+
+## Operating notes
+
+- **Two-pass principle**: pass 1 (semantic) runs now on the KB alone; pass 2 (population +
+  Actimize evidence) refines when the confidential inputs land. Nothing blocks on them.
+- **One message per scoring run** keeps context clean and outputs reviewable.
+- **Temperatures**: 0.1 for concept/scoring/validation (deterministic); 0.2 for review packs.
+- **Every decision is explainable**: source path → canonical concept → dimensions → evidence →
+  confidence → decision → reviewer status (`meta-db/decisions.jsonl`).
+- **Models**: use the strongest available model for concept-agent and validation-agent;
+  scoring-agent can use the same (consistency via temperature + rubric, not model size).
+- If a phase's acceptance criteria fail, fix the rubric/prompt (not the data) and re-run.

@@ -1,0 +1,1278 @@
+i need all the data posssible on iso20022, the descriptiton of everything, how important is it to aml, create md files if necessary, detailed maximum
+
+1. Could you clarify which specific aspects of ISO 20022 you'd like prioritized in the documentation—such as message types (e.g., pacs, camt), field-level semantics, implementation timelines by region, or mapping to AML use cases like sanctions screening or transaction monitoring?
+
+2. Regarding the importance to AML, should the analysis focus on regulatory requirements (e.g., FATF, EU AMLD), operational capabilities (e.g., entity resolution, narrative parsing), or risk coverage gaps compared to legacy formats like MT?
+
+3. For the Markdown output, would you prefer a single comprehensive file or a structured set (e.g., separate files for message schemas, AML-relevant fields, canonical mappings, and jurisdictional adoption status)?
+
+1 ALL of the above
+2 yes from all countries, eu , america, and asia
+3 separate files with an index file
+
+
+
+i also need an agent readable knowledge base for iso 20022 so  the agents dont hallucinate with all fields and their description for all typwhat i want is the part regarding iso 20022 , the docs are publioc, i need all the info , about payments, feeds, headers , description, importnace etc, all that data 
+# AI-Driven Explainable Field Selection for ISO 20022 Payment Messages
+
+## 1. Executive Summary
+
+ISO 20022 payment messages can contain hundreds of XML elements. However, only a relatively small subset of those fields is usually relevant for anti-money laundering, transaction monitoring, fraud detection, sanctions screening, reporting, and general payment analytics.
+
+The purpose of this project is to design an automated system that analyses multiple ISO 20022 payment message types and identifies the **minimum sufficient set of fields required for AML analysis**.
+
+The project does not aim to retain every possible XML element. Instead, it aims to:
+
+* identify fields shared across payment message types;
+* identify payment-specific fields that have analytical value;
+* evaluate the AML importance of every field;
+* remove fields with little or no analytical value;
+* preserve traceability for every inclusion or exclusion decision;
+* generate a unified analytical payment table;
+* maintain mappings between the original ISO 20022 paths and the unified fields.
+
+The project can be described as:
+
+**AI-driven explainable semantic feature selection for ISO 20022 payment messages.**
+
+It is similar in objective to dimensionality reduction in machine learning, but it is not a statistical method such as PCA. Instead, it performs **semantic and domain-driven feature selection**, using ISO 20022 definitions, payment documentation, sample messages, business rules, AML scenarios, and expert knowledge.
+
+---
+
+## 2. Problem Statement
+
+An ISO 20022 payment message may expose hundreds of possible elements through its XML schema.
+
+Across approximately 50 message or payment types, this creates several challenges:
+
+* thousands of possible XML paths;
+* differently named fields representing similar business concepts;
+* deeply nested XML structures;
+* optional fields that rarely appear;
+* repeated technical and business information;
+* fields relevant only to particular message types;
+* fields with little value for AML or analytics;
+* difficulty creating one consistent analytical data model.
+
+Loading every possible XML field into one database table would result in:
+
+* an extremely wide table;
+* many null columns;
+* duplicated business concepts;
+* difficult maintenance;
+* confusing analytical datasets;
+* higher processing and storage costs;
+* more fields for analysts and monitoring systems to evaluate;
+* limited explainability concerning why fields were retained.
+
+The central question is therefore:
+
+> What is the smallest set of ISO 20022 fields that preserves the information required for effective AML and payment analysis?
+
+---
+
+## 3. Project Objective
+
+The primary objective is to reduce the number of payment fields that analysts and downstream systems need to process.
+
+The system should analyse the available ISO 20022 fields and classify each field according to its analytical importance.
+
+For every field, it should determine whether it:
+
+1. must be included in the unified payment table;
+2. should be included only for certain payment types;
+3. may be stored in a secondary structure;
+4. may be excluded from the analytical model.
+
+The final system should produce:
+
+* a canonical payment schema;
+* a unified analytical payment table;
+* field-level AML relevance scores;
+* mappings from source XML paths to canonical fields;
+* explanations for inclusion and exclusion decisions;
+* confidence scores;
+* expert-review queues;
+* coverage and information-loss reports.
+
+The system should optimise field reduction without removing information that is important for compliance.
+
+---
+
+## 4. Scope
+
+The initial project scope contains approximately:
+
+* 50 ISO 20022 or custom payment message types;
+* two or three XML examples per message type;
+* ISO 20022 schemas and documentation;
+* internal or custom payment documentation;
+* business rules;
+* AML use cases;
+* payment-expert feedback.
+
+The first version should focus exclusively on field selection for AML and payment analytics.
+
+Possible future extensions include:
+
+* fraud detection;
+* sanctions screening;
+* transaction-monitoring scenario generation;
+* data-quality validation;
+* regulatory reporting;
+* payment-message transformation;
+* automatic support for newly introduced message versions.
+
+---
+
+## 5. Core Concept
+
+The project should be treated as a **knowledge-extraction and decision-support system**, rather than merely an XML parser.
+
+Parsing XML is only the first technical step.
+
+The real value comes from understanding:
+
+* what each field means;
+* which business concept it represents;
+* where it appears;
+* whether equivalent fields exist in other messages;
+* whether it is relevant for AML;
+* whether its information can be derived from another field;
+* what risk is created by excluding it.
+
+For example, different messages may contain fields such as:
+
+* debtor;
+* ordering customer;
+* payer;
+* initiating party;
+* ultimate debtor.
+
+These names are related, but they are not always semantically identical.
+
+The system must therefore distinguish between:
+
+* identical concepts;
+* related concepts;
+* parent and child concepts;
+* role-specific variations;
+* fields that appear similar but have different meanings.
+
+This semantic consolidation is one of the most valuable parts of the project.
+
+---
+
+## 6. Required Inputs
+
+### 6.1 XML Samples
+
+For every supported payment type, the project should receive approximately two or three representative XML examples.
+
+Samples should ideally include:
+
+* a basic valid message;
+* a more complete message containing optional fields;
+* an unusual or edge-case message.
+
+XML samples reveal which fields are used in practice, but they should not be treated as a complete definition of the message.
+
+A field missing from the samples may still be valid and important.
+
+---
+
+### 6.2 XSD Schemas
+
+The corresponding XSD schemas are essential.
+
+They provide structural information such as:
+
+* XML paths;
+* element names;
+* data types;
+* mandatory and optional status;
+* minimum and maximum occurrences;
+* nested structures;
+* allowed values;
+* length restrictions;
+* reusable complex types;
+* message version.
+
+The XSD should be treated as the authoritative technical source for message structure.
+
+---
+
+### 6.3 ISO 20022 Documentation
+
+The system should use available ISO 20022 documentation to understand:
+
+* message purpose;
+* business-process context;
+* element definitions;
+* party roles;
+* account roles;
+* transaction identifiers;
+* status and reason codes;
+* settlement information;
+* remittance information;
+* regulatory information.
+
+This documentation provides the semantic meaning that cannot reliably be inferred from XML field names alone.
+
+---
+
+### 6.4 Internal and Custom Payment Documentation
+
+Some payment types may use:
+
+* organisation-specific XML structures;
+* market-practice variations;
+* local clearing-system requirements;
+* proprietary fields;
+* internal transformations;
+* custom payment categories;
+* legacy-to-MX mappings.
+
+Internal documentation should therefore be included in the knowledge base.
+
+It should identify:
+
+* local field interpretations;
+* internal naming conventions;
+* downstream use cases;
+* transformation rules;
+* fields used by compliance teams;
+* fields generated internally rather than received from the payment message.
+
+---
+
+### 6.5 AML Use Cases
+
+Field relevance cannot be determined without defining the intended AML analyses.
+
+The project should collect representative AML use cases, such as:
+
+* customer-risk analysis;
+* counterparty-risk analysis;
+* high-risk-country detection;
+* unusual transaction amounts;
+* structuring or smurfing;
+* rapid movement of funds;
+* unusual payment corridors;
+* nested payment relationships;
+* shell-company indicators;
+* unusual intermediaries;
+* purpose-of-payment analysis;
+* sanctions and watchlist screening;
+* transaction-link analysis;
+* repeated identifiers;
+* inconsistent customer information;
+* unusual remittance text.
+
+Each use case should state which information is required to evaluate it.
+
+---
+
+### 6.6 Expert Knowledge
+
+Payment and compliance experts should validate the most important decisions.
+
+Experts are especially valuable when:
+
+* documentation is ambiguous;
+* two fields appear equivalent;
+* a field is rarely populated but highly important;
+* regulatory requirements differ by jurisdiction;
+* custom payment processes are involved;
+* exclusion may create compliance risk.
+
+The system should not require experts to manually review every field. It should prioritise:
+
+* low-confidence decisions;
+* disputed fields;
+* high-risk exclusions;
+* fields with conflicting evidence;
+* fields whose meanings vary by message type.
+
+---
+
+## 7. Meta-Database
+
+A central part of the project is a metadata repository, or **meta-database**.
+
+This database does not store payment transactions. It stores knowledge about payment-message structures and fields.
+
+It should contain information about:
+
+* message types;
+* source files;
+* XML fields;
+* schemas;
+* business concepts;
+* AML use cases;
+* field mappings;
+* relevance scores;
+* expert decisions;
+* generated canonical fields;
+* evidence and explanations.
+
+### 7.1 Example Field Metadata
+
+Each source field may contain the following metadata:
+
+| Attribute            | Description                                             |
+| -------------------- | ------------------------------------------------------- |
+| Message type         | Message in which the field appears                      |
+| Message version      | ISO or custom version                                   |
+| XML path             | Complete source XPath                                   |
+| Element name         | Original XML element name                               |
+| Data type            | String, decimal, date, code, identifier, etc.           |
+| Mandatory status     | Required or optional                                    |
+| Cardinality          | Minimum and maximum occurrences                         |
+| Definition           | Official or internal description                        |
+| Parent structure     | Surrounding business object                             |
+| Example values       | Values observed in samples                              |
+| Population frequency | Frequency across available examples or production data  |
+| Business concept     | Canonical concept represented by the field              |
+| Party role           | Debtor, creditor, intermediary, agent, etc.             |
+| AML relevance        | Estimated importance for AML                            |
+| Use cases            | AML scenarios supported by the field                    |
+| Redundancy           | Whether equivalent information exists elsewhere         |
+| Derivability         | Whether the field can be calculated from other data     |
+| Decision             | Keep, conditionally keep, secondary storage, or exclude |
+| Confidence           | Confidence in the decision                              |
+| Explanation          | Human-readable justification                            |
+| Evidence             | Documentation and rules supporting the decision         |
+| Expert status        | Pending, accepted, modified, or rejected                |
+
+---
+
+## 8. Proposed Agent Architecture
+
+The system may use several specialised agents. Since the agents are self-hosted and usage cost is not a major constraint, multiple narrow agents can be used.
+
+However, the architecture should remain simple.
+
+Each agent should have:
+
+* one clearly defined responsibility;
+* structured input;
+* structured output;
+* access only to relevant knowledge;
+* confidence scoring;
+* citations or evidence;
+* no authority to silently modify final decisions.
+
+### 8.1 Schema Extraction Agent
+
+Responsibilities:
+
+* parse XSD schemas;
+* extract every available element;
+* generate complete XML paths;
+* identify data types;
+* extract cardinality;
+* identify mandatory and optional elements;
+* resolve reusable and nested XSD types;
+* connect fields to message versions.
+
+Output:
+
+* structured field inventory;
+* schema relationships;
+* technical constraints.
+
+---
+
+### 8.2 Sample Analysis Agent
+
+Responsibilities:
+
+* parse sample XML messages;
+* identify populated fields;
+* collect representative values;
+* identify repeating structures;
+* detect variations between examples;
+* measure preliminary field usage.
+
+Output:
+
+* field-presence statistics;
+* example values;
+* observed structures;
+* message-level differences.
+
+The agent should not classify an unobserved field as useless solely because it is absent from a small number of samples.
+
+---
+
+### 8.3 Documentation Extraction Agent
+
+Responsibilities:
+
+* process ISO 20022 documentation;
+* process internal payment manuals;
+* extract field definitions;
+* extract business roles;
+* identify code-list meanings;
+* connect documentation sections to XML fields.
+
+Output:
+
+* field descriptions;
+* business definitions;
+* source references;
+* unresolved documentation ambiguities.
+
+---
+
+### 8.4 Business Concept Agent
+
+Responsibilities:
+
+* convert technical XML fields into business concepts;
+* identify semantically equivalent fields;
+* distinguish closely related but non-equivalent concepts;
+* create a canonical business vocabulary;
+* map source fields to canonical concepts.
+
+Example canonical concepts include:
+
+* payment identifier;
+* transaction identifier;
+* instruction identifier;
+* end-to-end identifier;
+* debtor name;
+* debtor account;
+* creditor name;
+* creditor account;
+* debtor agent;
+* creditor agent;
+* settlement amount;
+* instructed amount;
+* currency;
+* execution date;
+* value date;
+* remittance information;
+* purpose code;
+* charge bearer;
+* intermediary institution;
+* ultimate debtor;
+* ultimate creditor.
+
+Output:
+
+* source-field-to-concept mappings;
+* equivalence groups;
+* concept hierarchies;
+* semantic confidence scores.
+
+---
+
+### 8.5 AML Relevance Agent
+
+Responsibilities:
+
+* evaluate each field against AML use cases;
+* determine whether the field supports detection, investigation, or reporting;
+* estimate the compliance impact of removing the field;
+* identify rare but high-value fields;
+* provide explanations and supporting evidence.
+
+Output:
+
+* AML relevance score;
+* supported AML scenarios;
+* exclusion-risk score;
+* decision recommendation;
+* explanation.
+
+---
+
+### 8.6 Redundancy and Derivability Agent
+
+Responsibilities:
+
+* identify duplicated information;
+* determine whether one field can replace another;
+* identify fields derivable from existing fields;
+* detect technically duplicated paths;
+* compare semantic rather than merely textual similarity.
+
+For example, it may determine that:
+
+* a country can be derived from a valid IBAN in some cases;
+* a transaction timestamp should still be retained even when a processing date exists;
+* instructed amount and settlement amount must not automatically be merged;
+* two identifiers with similar values serve different traceability purposes.
+
+Output:
+
+* redundancy groups;
+* derivation rules;
+* recommended representative field;
+* risk of consolidation.
+
+---
+
+### 8.7 Field Selection Agent
+
+Responsibilities:
+
+* combine all available evidence;
+* classify fields;
+* recommend inclusion or exclusion;
+* identify fields that should exist only for certain payment types;
+* generate the candidate canonical schema.
+
+Possible field classifications:
+
+1. **Core field**
+   Included for all applicable payment transactions.
+
+2. **Conditional analytical field**
+   Included when relevant to particular payment types or scenarios.
+
+3. **Secondary field**
+   Retained outside the main analytical table, possibly in JSON or a linked structure.
+
+4. **Excluded field**
+   Not retained in the analytical model.
+
+5. **Manual review required**
+   Insufficient evidence or excessive compliance risk.
+
+---
+
+### 8.8 Validation Agent
+
+Responsibilities:
+
+* challenge field-selection decisions;
+* look for contradictions;
+* identify unsupported exclusions;
+* test whether AML use cases remain possible;
+* detect mappings that merge non-equivalent concepts;
+* verify explanations and evidence.
+
+This agent should act as an independent reviewer rather than repeating the selection agent's conclusions.
+
+---
+
+### 8.9 Report Generation Agent
+
+Responsibilities:
+
+* produce the final field-selection report;
+* summarise retained and excluded fields;
+* explain important decisions;
+* provide message coverage;
+* highlight unresolved questions;
+* generate expert-review packages.
+
+---
+
+## 9. Field Importance Scoring
+
+A single LLM-generated importance score would not be sufficient for compliance purposes.
+
+A more robust score should combine several dimensions.
+
+### 9.1 Suggested Scoring Dimensions
+
+#### AML Relevance
+
+How directly does the field support AML analysis?
+
+Examples:
+
+* party identity;
+* account identity;
+* amount;
+* currency;
+* country;
+* institution;
+* transaction purpose;
+* remittance data.
+
+#### Detection Utility
+
+Can the field contribute to detecting suspicious behaviour?
+
+#### Investigation Utility
+
+Would an investigator need the field to understand or explain a transaction?
+
+#### Regulatory Importance
+
+Is the field required for reporting, traceability, record retention, or audit?
+
+#### Information Uniqueness
+
+Does the field contain information that is unavailable elsewhere?
+
+#### Cross-Message Coverage
+
+How many payment types use the field or business concept?
+
+#### Population Rate
+
+How frequently is it populated in real messages?
+
+This should be used carefully. Rare fields can still be critically important.
+
+#### Data Reliability
+
+Is the field consistently structured and trustworthy?
+
+#### Derivability
+
+Can the same information be generated from retained fields?
+
+#### Redundancy
+
+Is the field semantically duplicated elsewhere?
+
+#### Exclusion Risk
+
+What is the compliance or analytical risk of removing it?
+
+---
+
+### 9.2 Example Scoring Formula
+
+A possible initial score could be:
+
+**Final importance score =**
+
+* 30% AML relevance;
+* 20% investigation utility;
+* 15% exclusion risk;
+* 10% regulatory importance;
+* 10% information uniqueness;
+* 5% cross-message coverage;
+* 5% population rate;
+* 5% data reliability.
+
+Redundancy and derivability could then reduce the score.
+
+This formula should not be considered final. It should be calibrated with experts and tested against real AML scenarios.
+
+A high exclusion-risk score should also be capable of overriding a low population rate.
+
+---
+
+## 10. Decision Framework
+
+A field should not be retained or removed based only on its score.
+
+The system should apply explicit decision rules.
+
+### Retain as a Core Field When
+
+* it is essential to identifying the payment;
+* it identifies a relevant party, account, or financial institution;
+* it represents an important amount, currency, or date;
+* it directly supports major AML scenarios;
+* removing it would create significant investigative or compliance risk;
+* it is required across several payment types.
+
+### Retain as a Conditional Field When
+
+* it is relevant only to a particular message type;
+* it supports a specialised AML use case;
+* it is meaningful only when a related structure exists;
+* it is rare but has high analytical value.
+
+### Move to Secondary Storage When
+
+* it may be needed for investigation but not routine analytics;
+* it is highly message-specific;
+* it is complex or repeating;
+* it would create too many null columns in the unified table;
+* retaining the original structure has value.
+
+### Exclude When
+
+* it is purely technical and has no analytical value;
+* it duplicates retained information;
+* it can be reliably derived from retained fields;
+* it is obsolete or unsupported;
+* it has no defined AML, investigative, reporting, or operational use;
+* exclusion has been reviewed and justified.
+
+---
+
+## 11. Canonical Unified Table
+
+The main output should be a denormalised analytical payment table.
+
+This table should prioritise usability for:
+
+* AML analysts;
+* data scientists;
+* transaction-monitoring systems;
+* reporting tools;
+* investigation tools.
+
+It should contain:
+
+* common fields shared across payment types;
+* important payment-specific fields;
+* standardised names;
+* standardised data types;
+* standardised party roles;
+* provenance information.
+
+### 11.1 Important Design Principle
+
+The table should represent **business concepts**, not raw XML element names.
+
+For example, instead of exposing multiple message-specific paths directly, the canonical model may contain fields such as:
+
+* `payment_id`
+* `message_type`
+* `message_version`
+* `transaction_id`
+* `end_to_end_id`
+* `debtor_name`
+* `debtor_account_id`
+* `debtor_account_type`
+* `debtor_country`
+* `creditor_name`
+* `creditor_account_id`
+* `creditor_country`
+* `debtor_agent_bic`
+* `creditor_agent_bic`
+* `intermediary_agent_bic`
+* `instructed_amount`
+* `instructed_currency`
+* `settlement_amount`
+* `settlement_currency`
+* `execution_date`
+* `settlement_date`
+* `purpose_code`
+* `remittance_text`
+* `charge_bearer`
+* `payment_channel`
+* `source_system`
+* `raw_message_reference`
+
+These are examples only. The final list must be produced by the field-selection process.
+
+---
+
+## 12. Source-to-Canonical Mapping
+
+The project must retain a mapping between every canonical field and its original source.
+
+A mapping record may contain:
+
+* message type;
+* message version;
+* source XPath;
+* canonical field;
+* transformation rule;
+* condition;
+* priority;
+* fallback source;
+* data-quality rule;
+* mapping confidence;
+* evidence;
+* approval status.
+
+Example:
+
+| Message   | Source XPath                 | Canonical Field        | Transformation      |
+| --------- | ---------------------------- | ---------------------- | ------------------- |
+| Message A | `/.../Dbtr/Nm`               | `debtor_name`          | Trim and normalise  |
+| Message B | `/.../OrderingCustomer/Name` | `debtor_name`          | Trim and normalise  |
+| Message C | `/.../UltmtDbtr/Nm`          | `ultimate_debtor_name` | Preserve separately |
+
+The system must avoid merging fields simply because their names appear similar.
+
+---
+
+## 13. Explainability and Auditability
+
+Explainability is essential because the system will be used in a compliance context.
+
+For every decision, the system should retain:
+
+* the field analysed;
+* its official meaning;
+* where it appears;
+* the AML scenarios it supports;
+* the evidence considered;
+* the calculated scores;
+* the recommended decision;
+* the model or agent producing the decision;
+* confidence;
+* expert feedback;
+* the final approved decision;
+* the history of modifications.
+
+An exclusion explanation might state:
+
+> This field is excluded from the primary analytical table because it contains technical schema information, does not support any defined AML scenario, duplicates information retained in another canonical field, and has no identified reporting requirement. The original value remains available in the raw message archive.
+
+A conditional-retention explanation might state:
+
+> This field is retained for cross-border payment messages because it identifies an intermediary financial institution and supports correspondent-banking and nested-relationship analysis. It is not applicable to payment types that do not contain an intermediary institution.
+
+Statements of this type are more defensible than simply saying that an AI model considered a field unimportant.
+
+---
+
+## 14. Human-in-the-Loop Review
+
+Expert review should be targeted rather than applied to every field.
+
+The system should automatically send a field for review when:
+
+* confidence is below a defined threshold;
+* two agents disagree;
+* the field has high exclusion risk;
+* the field is relevant to a regulatory requirement;
+* documentation sources conflict;
+* a custom payment field lacks an official definition;
+* several non-equivalent fields are candidates for consolidation;
+* the system recommends excluding a field with high AML relevance;
+* the field is rare but potentially significant.
+
+Experts should be able to:
+
+* approve the decision;
+* reject it;
+* change the canonical concept;
+* change the importance score;
+* add an explanation;
+* attach evidence;
+* define a new rule.
+
+Their decisions should become reusable knowledge for future message types.
+
+---
+
+## 15. Proposed End-to-End Workflow
+
+### Step 1: Organise Inputs
+
+Create one folder per message type.
+
+Each folder may contain:
+
+* XML samples;
+* XSD files;
+* ISO documentation;
+* internal documentation;
+* mapping documents;
+* notes;
+* expected outputs.
+
+### Step 2: Extract Schema Metadata
+
+Parse every XSD and build the complete inventory of possible XML fields.
+
+### Step 3: Analyse XML Samples
+
+Identify fields used in the examples and collect representative values.
+
+### Step 4: Extract Documentation Knowledge
+
+Convert documentation into structured field definitions and references.
+
+### Step 5: Create Business Concepts
+
+Map technical XML fields to canonical payment concepts.
+
+### Step 6: Link Fields Across Messages
+
+Identify equivalent, related, and message-specific fields.
+
+### Step 7: Define AML Use Cases
+
+Create a structured catalogue of AML scenarios and required information.
+
+### Step 8: Score Fields
+
+Evaluate each field using relevance, uniqueness, risk, coverage, and other dimensions.
+
+### Step 9: Detect Redundancy
+
+Identify fields that duplicate or derive from retained information.
+
+### Step 10: Generate Selection Decisions
+
+Classify fields as core, conditional, secondary, excluded, or requiring review.
+
+### Step 11: Perform Expert Review
+
+Review low-confidence and high-risk decisions.
+
+### Step 12: Generate Canonical Schema
+
+Create the proposed unified analytical payment table.
+
+### Step 13: Generate Mapping Rules
+
+Map all supported source fields to the canonical schema.
+
+### Step 14: Validate Against AML Scenarios
+
+Confirm that each defined AML scenario remains possible using the selected fields.
+
+### Step 15: Produce Reports
+
+Generate technical, compliance, and executive reports.
+
+---
+
+## 16. Validation Strategy
+
+The project must prove that reducing the number of fields does not significantly damage AML analysis.
+
+### 16.1 Use-Case Coverage Testing
+
+For every AML scenario, identify:
+
+* required fields;
+* optional supporting fields;
+* selected canonical fields;
+* missing information;
+* resulting coverage.
+
+The system should calculate the percentage of AML scenarios fully supported by the proposed schema.
+
+---
+
+### 16.2 Information-Loss Analysis
+
+For every excluded field, evaluate:
+
+* whether its information exists elsewhere;
+* whether it is derivable;
+* whether it supports a unique use case;
+* whether raw-message access remains available;
+* the expected impact of exclusion.
+
+---
+
+### 16.3 Message Reconstruction Testing
+
+Complete reconstruction of the original XML may not be a project objective.
+
+However, the project should measure which information cannot be recovered from the canonical table.
+
+This distinguishes acceptable analytical reduction from accidental data loss.
+
+---
+
+### 16.4 Expert Evaluation
+
+Payment and AML experts should evaluate:
+
+* the final canonical fields;
+* the most important excluded fields;
+* concept mappings;
+* risk explanations;
+* scenario coverage.
+
+---
+
+### 16.5 Production-Data Validation
+
+When production data becomes available, the system should analyse:
+
+* field population rates;
+* null percentages;
+* value distributions;
+* data-quality issues;
+* message-specific usage;
+* correlations and dependencies;
+* fields used by existing AML rules.
+
+Production statistics should refine expert and semantic decisions, not replace them.
+
+---
+
+## 17. Recommended Simple First Version
+
+To keep the project achievable, the first version should avoid unnecessary complexity.
+
+### Version 1 Deliverables
+
+1. Parse XSD schemas for the selected message types.
+2. Extract all source XML paths and metadata.
+3. Analyse two or three XML samples per message.
+4. create a meta-database of fields and concepts.
+5. use agents to generate field descriptions.
+6. map similar fields to canonical business concepts.
+7. score fields for AML relevance.
+8. classify fields into core, conditional, secondary, or excluded.
+9. generate a proposed unified table.
+10. produce a detailed report with explanations.
+11. send uncertain and high-risk cases for expert review.
+
+The first version does not need:
+
+* automatic transaction-monitoring model generation;
+* a complex multi-agent conversation framework;
+* full regulatory coverage for every jurisdiction;
+* automatic approval of high-risk exclusions;
+* a perfect ontology;
+* hundreds of production-ready transformation rules.
+
+The important result is a reliable and explainable first canonical schema.
+
+---
+
+## 18. Suggested Technical Architecture
+
+A simple architecture could contain the following components:
+
+### Input Layer
+
+* XSD files;
+* XML samples;
+* PDF or text documentation;
+* internal manuals;
+* business rules;
+* AML scenarios.
+
+### Extraction Layer
+
+* XSD parser;
+* XML parser;
+* document extraction;
+* code-list extraction.
+
+### Knowledge Layer
+
+* relational meta-database;
+* document store or vector index for supporting documentation;
+* business-concept catalogue;
+* field mapping table;
+* AML use-case catalogue.
+
+### Agent Layer
+
+* schema agent;
+* documentation agent;
+* concept agent;
+* AML agent;
+* redundancy agent;
+* selection agent;
+* validation agent;
+* report agent.
+
+### Review Layer
+
+* expert-review interface;
+* approval workflow;
+* decision-history tracking.
+
+### Output Layer
+
+* canonical table definition;
+* mapping files;
+* field-selection report;
+* expert-review report;
+* AML coverage report;
+* machine-readable configuration.
+
+---
+
+## 19. Structured Agent Outputs
+
+Agents should not return only free-text responses.
+
+A field-analysis result should use a strict structure similar to:
+
+```json
+{
+  "message_type": "example_message",
+  "message_version": "version_1",
+  "source_xpath": "/Document/.../Dbtr/Nm",
+  "source_field_name": "Nm",
+  "business_concept": "debtor_name",
+  "official_definition": "Name of the party that owes an amount of money.",
+  "mandatory": false,
+  "observed_in_samples": true,
+  "aml_relevance_score": 92,
+  "investigation_value_score": 95,
+  "uniqueness_score": 85,
+  "exclusion_risk_score": 98,
+  "redundant_with": [],
+  "supported_use_cases": [
+    "party_identification",
+    "sanctions_screening",
+    "counterparty_analysis"
+  ],
+  "recommendation": "core",
+  "confidence": 0.96,
+  "explanation": "The field identifies the ordering party and is required for party-based AML analysis.",
+  "evidence": [
+    "ISO definition reference",
+    "AML use-case reference"
+  ],
+  "expert_review_required": false
+}
+```
+
+Structured outputs make it possible to:
+
+* compare agent results;
+* detect disagreements;
+* query decisions;
+* generate reports;
+* rerun only selected steps;
+* audit the system.
+
+---
+
+## 20. Risks and Limitations
+
+### Limited XML Samples
+
+Two or three examples per message type may not represent all valid fields.
+
+Mitigation:
+
+* use XSDs as the structural authority;
+* use samples only as evidence of practical usage;
+* later analyse production population rates.
+
+### LLM Hallucination
+
+Agents may invent meanings or incorrectly merge concepts.
+
+Mitigation:
+
+* require evidence;
+* use structured documentation;
+* add confidence scores;
+* use an independent validation agent;
+* require expert review for risky decisions.
+
+### Excessive Reduction
+
+The system may remove rarely used but important compliance information.
+
+Mitigation:
+
+* score exclusion risk;
+* preserve raw messages;
+* retain rare high-risk fields;
+* validate against AML scenarios;
+* require approval for high-impact exclusions.
+
+### Incorrect Semantic Consolidation
+
+Fields with similar names may have different meanings.
+
+Mitigation:
+
+* use full XML context;
+* use official definitions;
+* model party roles explicitly;
+* distinguish related concepts from equivalent concepts.
+
+### Documentation Conflicts
+
+ISO, market-practice, and internal documentation may disagree.
+
+Mitigation:
+
+* retain source provenance;
+* define source priority;
+* flag conflicts;
+* request expert review.
+
+### Version Changes
+
+Message structures can change between versions.
+
+Mitigation:
+
+* include message version in every metadata and mapping record;
+* never overwrite older definitions;
+* compare versions automatically.
+
+---
+
+## 21. Success Metrics
+
+The project should be evaluated using measurable outcomes.
+
+Potential metrics include:
+
+* percentage reduction in source fields;
+* number of original XML paths analysed;
+* number of canonical fields created;
+* percentage of AML use cases fully supported;
+* percentage of fields mapped with high confidence;
+* number of unresolved semantic conflicts;
+* number of fields requiring expert review;
+* expert approval rate;
+* false-exclusion rate;
+* percentage of excluded fields that remain available through raw-message storage;
+* analyst time saved;
+* query simplicity;
+* reduction in null-heavy columns;
+* time required to onboard a new message type.
+
+A successful result might reduce several hundred possible elements per message family to a significantly smaller analytical schema while preserving near-complete AML use-case coverage.
+
+---
+
+## 22. Final Project Positioning
+
+This project should not be presented simply as:
+
+* an XML parser;
+* a column-removal tool;
+* a payment-message converter;
+* an LLM that ranks fields;
+* PCA for XML messages.
+
+A stronger description is:
+
+> An explainable, AI-assisted framework that analyses ISO 20022 payment schemas, documentation, samples, and AML requirements to generate a minimal sufficient analytical payment data model.
+
+An alternative concise title is:
+
+> AI-Driven Explainable Field Selection for ISO 20022 AML Analytics
+
+The project's core value comes from combining:
+
+* ISO 20022 schema analysis;
+* payment-domain semantics;
+* AML use-case knowledge;
+* cross-message field consolidation;
+* explainable feature selection;
+* compliance-oriented traceability.
+
+---
+
+## 23. Conclusion
+
+The proposed project is technically feasible and has a clear practical objective.
+
+Its goal is not merely to reduce the number of XML fields. Its goal is to reduce the number of fields that analysts and AML systems must process while preserving the information required for effective compliance analysis.
+
+The strongest design principles are:
+
+* treat the problem as semantic feature selection;
+* use XSD schemas, documentation, XML samples, AML scenarios, and expert knowledge together;
+* represent fields as business concepts rather than only XML paths;
+* maintain a meta-database of all decisions;
+* require structured agent outputs;
+* retain complete source-to-canonical mappings;
+* preserve raw messages where possible;
+* explain every significant inclusion and exclusion;
+* prioritise expert review for uncertain or high-risk decisions;
+* validate the final schema against real AML use cases.
+
+The expected final result is a smaller, clearer, explainable, and analytically useful payment data model that can support AML analysis across multiple ISO 20022 and custom payment types.
+es of payments

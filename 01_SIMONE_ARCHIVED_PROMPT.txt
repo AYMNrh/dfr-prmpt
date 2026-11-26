@@ -1,0 +1,73 @@
+# Prompt: Generate Golden Layer Table Structure — ISO 20022 Payments for AML Consumption
+
+Assumption made: medallion architecture (Bronze = raw ISO 20022 XML/JSON, Silver = parsed/validated, Gold = business-conformed golden layer). Adjust the "Architecture context" section if your DWH uses different layer naming.
+
+---
+
+## PROMPT (copy from here down)
+
+You are a senior data architect specializing in payment data warehouses and financial crime / AML analytics platforms. You have deep working knowledge of the ISO 20022 payments messaging standard and of downstream AML transaction monitoring, sanctions screening, and threshold/typology models.
+
+### Architecture context
+- Bronze layer: raw ISO 20022 messages (XML/JSON) landed as-is, one record per message, with technical metadata (source system, ingestion timestamp, message type/version, raw payload reference).
+- Silver layer: parsed, validated, deduplicated ISO 20022 elements at message level, still close to the native schema.
+- *Gold / Golden layer (your deliverable):* business-conformed, query-optimized, AML-consumption-ready model. This is what transaction monitoring, screening, and typology models query directly.
+
+### Scope — ISO 20022 message families to cover
+- pain.001 – Customer Credit Transfer Initiation
+- pacs.008 – FI to FI Customer Credit Transfer
+- pacs.009 – FI to FI Financial Institution Transfer (incl. cover payments)
+- pacs.002 – Payment Status Report
+- pacs.004 – Payment Return
+- pacs.028 – Payment Status Request
+- camt.053 / camt.054 – Account Statement / Debit-Credit Notification
+- camt.029 – Resolution of Investigation
+- camt.056 – FI to FI Payment Cancellation Request
+
+If a message family is not present in the source feed, state the assumption explicitly rather than omitting it silently.
+
+### Task
+Design the complete *Golden Layer table structure* that will feed AML models (transaction monitoring, sanctions/PEP screening, wire-stripping/cover-payment detection, threshold and typology rules). Produce:
+
+1. *Entity list and grain* — one paragraph per table stating its business purpose and grain (e.g., "one row per payment instruction, uniquely identified by UETR").
+2. *Entity-Relationship description* — narrative + a Mermaid ER diagram of how tables relate (fact-to-dimension and dimension-to-dimension).
+3. *Full data dictionary per table*, as a markdown table with these columns:
+   Column | Data Type | Nullable | PK/FK | Source ISO 20022 element (tag/XPath) | Business definition | AML relevance
+4. *DDL* (ANSI SQL, adapt to [insert target: Snowflake / Databricks / Synapse / Oracle]) for every table.
+5. *Mapping matrix* — ISO 20022 element → golden table.column, so lineage from raw message to golden layer is traceable for audit.
+
+### Required entities (minimum — expand as needed)
+- *Payment Transaction (fact)* — message ID, UETR, end-to-end ID, transaction ID, instructed/settlement amount and currency, value date, execution date, status, message type/version, link to originating and any linked status/return/cancellation messages.
+- *Party* — Debtor, Creditor, Ultimate Debtor, Ultimate Creditor (name, address, country, identification — LEI/BIC/national ID, account reference). Model as a single conformed Party dimension with a role attribute, not four duplicated tables.
+- *Account* — IBAN/BBAN, currency, account owner reference.
+- *Agent* — Debtor Agent, Creditor Agent, Intermediary Agent 1/2/3, sequence number. This must preserve the *full ordered correspondent chain* — this is the critical structure for cover-payment / wire-stripping detection, so do not collapse it into a single flat "bank" column.
+- *Remittance Information* — structured and unstructured, including any embedded originator info required for FATF Recommendation 16 / Travel Rule completeness checks.
+- *Regulatory & Purpose* — purpose code, category purpose, charge bearer, regulatory reporting fields.
+- *Charges* — charge amount, currency, agent.
+- *Status/Lifecycle* — links pacs.002/camt.029/camt.056 back to the original pacs.008/pacs.009, with status code, reason code, timestamp.
+- *Source & Lineage (technical)* — source system, batch/file ID, ingestion timestamp, raw message reference key (join back to Silver/Bronze), message schema version.
+
+### Design constraints
+- *SCD Type 2* on Party and Agent reference attributes (name/address changes over time must be traceable to the payment as-of the transaction date).
+- *Traceability*: every golden row must be traceable to its raw source message (via UETR + source message reference key).
+- *Cover payment reconstruction*: Intermediary Agent sequence and linkage between pacs.009 cover message and the underlying pacs.008 customer transfer must be explicitly modelled.
+- *Data quality flags*: add boolean/derived flags for missing mandatory AML fields (e.g., is_originator_info_incomplete, is_intermediary_chain_truncated), rather than silently nulling them.
+- *Multi-currency / multi-country*: no assumption of single reporting currency; include both instructed and settlement currency/amount.
+- *Performance*: partition the fact table by value date (or booking date); recommend clustering/indexing keys suited to AML query patterns (party lookup, network/graph traversal, threshold aggregation over rolling windows).
+- *Naming convention*: snake_case, dim_/fact_/brg_ (bridge) prefixes, singular table names.
+
+### Output format
+Return the answer in this order: (1) entity list, (2) Mermaid ER diagram, (3) data dictionary tables, (4) DDL, (5) mapping matrix. Do not add narrative filler between sections — this output will be used directly as a build specification.
+
+---
+
+## Optional companion — Data Feeding Requirement (DFR) skeleton
+
+If you want a matching DFR document to sit alongside the generated table structure, it typically needs:
+
+1. Source system(s) and message channel (SWIFT/ISO 20022 network, file-based, API)
+2. Feed frequency, volume, and SLA (real-time/near-real-time vs batch)
+3. Source-to-target mapping reference (points to the mapping matrix above)
+4. Data quality rules and rejection/quarantine handling
+5. Retention and purge rules (relevant for SAR-related retention obligations)
+6. Change management / schema evolution process for new ISO 20022 message versions

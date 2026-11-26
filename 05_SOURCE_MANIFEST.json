@@ -1,0 +1,34 @@
+[
+  {
+    "source": "C:\\Users\\rhihi\\Downloads\\ISO DFR\\simone.md",
+    "sha256": "97a11dc707cfcbabb1f0d8ea9782d81b19a666451147f385bb9133684e757683",
+    "bytes": 6375
+  },
+  {
+    "source": "C:\\Users\\rhihi\\Downloads\\DFR_latest_version\\DFR_7_sept\\tables_iso20022_MX\\archive\\internal\\simone.md",
+    "sha256": "97a11dc707cfcbabb1f0d8ea9782d81b19a666451147f385bb9133684e757683",
+    "bytes": 6375
+  },
+  {
+    "source": "C:\\Users\\rhihi\\Downloads\\DFR final\\DFR\\tables_iso20022_MX\\archive\\internal\\simone.md",
+    "sha256": "97a11dc707cfcbabb1f0d8ea9782d81b19a666451147f385bb9133684e757683",
+    "bytes": 6375
+  },
+  {
+    "source": "C:\\Users\\rhihi\\projects\\iso20022-kb\\DFR2\\internal\\simone.md",
+    "sha256": "97a11dc707cfcbabb1f0d8ea9782d81b19a666451147f385bb9133684e757683",
+    "bytes": 6375
+  },
+  {
+    "source": "C:\\Users\\rhihi\\Downloads\\DFR_latest_version\\DFR_7_sept\\tables_iso20022_MX\\archive\\internal\\simone.md",
+    "output": "01_SIMONE_ARCHIVED_PROMPT.txt",
+    "sha256": "97a11dc707cfcbabb1f0d8ea9782d81b19a666451147f385bb9133684e757683",
+    "bytes": 6375
+  },
+  {
+    "source": "C:\\Users\\rhihi\\Downloads\\DFR_latest_version\\DFR_7_sept\\INITIAL_PROMPT.md",
+    "output": "02_INITIAL_PIPELINE_PLAN.txt",
+    "sha256": "c25e8e83b7ed6af199bee39b107097b61ec3d0c94bc042e0cc7e41d56be6031e",
+    "bytes": 5873
+  }
+]
